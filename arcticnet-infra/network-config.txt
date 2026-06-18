@@ -1,0 +1,5 @@
+VPC CIDR: 10.0.0.0/16
+Public Subnet A: 10.0.1.0/24 (us-east-1a)
+Public Subnet B: 10.0.2.0/24 (us-east-1b)
+Private Subnet A: 10.0.3.0/24 (us-east-1a)
+Internet Gateway: arcticnet-igw

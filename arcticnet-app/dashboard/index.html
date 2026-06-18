@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArcticNet — Mission Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A1420;
+    --panel: #0F2433;
+    --panel-raised: #132B3D;
+    --border: #1B3A4D;
+    --border-bright: #2A4F66;
+    --cyan: #5FD4D4;
+    --cyan-dim: #2E6B6B;
+    --amber: #E8A33D;
+    --red: #E0654F;
+    --frost: #E8EDF0;
+    --frost-dim: #7A8C99;
+    --frost-faint: #4A5C68;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--frost);
+    font-family: 'Inter', sans-serif;
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(95, 212, 212, 0.04) 0%, transparent 45%),
+      radial-gradient(circle at 85% 100%, rgba(232, 163, 61, 0.03) 0%, transparent 45%);
+    min-height: 100vh;
+    padding: 28px 32px 60px;
+  }
+
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* ===== TOP STRIP ===== */
+  .topstrip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: linear-gradient(160deg, var(--panel-raised), var(--panel));
+    border: 1px solid var(--border-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .brand-mark::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(95,212,212,0.5);
+  }
+
+  .brand-text h1 {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .brand-text p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--frost-dim);
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+  }
+
+  .topstrip-right {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .uplink-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--frost-dim);
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid var(--cyan);
+    animation: ping 2.2s ease-out infinite;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse-dot::after { animation: ping 2.2s ease-out infinite; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-dot::after { animation: none; opacity: 0.4; }
+  }
+
+  @keyframes ping {
+    0% { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+
+  .clock {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--frost-dim);
+    text-align: right;
+  }
+
+  .clock span { color: var(--frost); }
+
+  /* ===== HERO ===== */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .hero-main {
+    background: linear-gradient(155deg, var(--panel-raised) 0%, var(--panel) 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 30px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .hero-main h2 {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.3;
+    max-width: 480px;
+    margin-bottom: 18px;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 36px;
+    margin-top: 22px;
+  }
+
+  .hero-stat-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--frost);
+    line-height: 1;
+  }
+
+  .hero-stat-num.cyan { color: var(--cyan); }
+
+  .hero-stat-label {
+    font-size: 11px;
+    color: var(--frost-dim);
+    margin-top: 6px;
+    letter-spacing: 0.03em;
+  }
+
+  .hero-bg-ring {
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 1px solid rgba(95,212,212,0.12);
+  }
+  .hero-bg-ring::before {
+    content: '';
+    position: absolute;
+    inset: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(95,212,212,0.1);
+  }
+
+  .hero-side {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hero-side-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .api-status-label {
+    font-size: 11px;
+    color: var(--frost-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .api-status-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status-led {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .status-led.up { background: var(--cyan); box-shadow: 0 0 10px rgba(95,212,212,0.6); }
+  .status-led.down { background: var(--red); box-shadow: 0 0 10px rgba(224,101,79,0.6); }
+  .status-led.warn { background: var(--amber); box-shadow: 0 0 10px rgba(232,163,61,0.6); }
+
+  .endpoint-pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--frost-faint);
+    background: rgba(0,0,0,0.2);
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  .hero-side-footer {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--frost-faint);
+    margin-top: 18px;
+  }
+
+  /* ===== SECTION LABEL ===== */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--frost-dim);
+    margin-bottom: 14px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ===== SERVICE GRID ===== */
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .service-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    text-decoration: none;
+    color: var(--frost);
+    display: block;
+    position: relative;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .service-card:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-2px);
+  }
+
+  .service-card:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+
+  .service-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .service-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--panel-raised);
+    border: 1px solid var(--border-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .service-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .service-desc {
+    font-size: 12px;
+    color: var(--frost-dim);
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .service-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .service-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--frost-dim);
+  }
+
+  .service-port {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--frost-faint);
+  }
+
+  /* ===== TELEMETRY STRIP ===== */
+  .telemetry-strip {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+  }
+
+  .telemetry-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  .telemetry-item {
+    border-left: 2px solid var(--border-bright);
+    padding-left: 16px;
+  }
+
+  .telemetry-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--cyan);
+    line-height: 1;
+  }
+
+  .telemetry-value.muted { color: var(--frost); }
+
+  .telemetry-label {
+    font-size: 11px;
+    color: var(--frost-dim);
+    margin-top: 6px;
+  }
+
+  .telemetry-error {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--amber);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ===== DR LOG ===== */
+  .footer-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 16px;
+  }
+
+  .log-panel, .creds-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .log-line {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--frost-dim);
+    line-height: 1.9;
+    display: flex;
+    gap: 10px;
+  }
+
+  .log-time { color: var(--frost-faint); flex-shrink: 0; }
+  .log-ok { color: var(--cyan); }
+
+  .creds-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+  .creds-row:last-child { border-bottom: none; }
+  .creds-key { color: var(--frost-dim); }
+  .creds-val { color: var(--frost); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .service-grid { grid-template-columns: 1fr 1fr; }
+    .telemetry-row { grid-template-columns: 1fr 1fr; gap: 18px; }
+    .footer-row { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 560px) {
+    body { padding: 20px 16px 40px; }
+    .service-grid { grid-template-columns: 1fr; }
+    .telemetry-row { grid-template-columns: 1fr 1fr; }
+    .hero-stats { gap: 22px; }
+  }
+</style>
+</head>
+<body>
+
+  <h2 class="sr-only" style="position:absolute;left:-9999px;">ArcticNet mission control dashboard showing platform health, connected services, and live sensor telemetry</h2>
+
+  <!-- TOP STRIP -->
+  <div class="topstrip">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-text">
+        <h1>ArcticNet</h1>
+        <p>POLAR RESEARCH OPS PLATFORM</p>
+      </div>
+    </div>
+    <div class="topstrip-right">
+      <div class="uplink-status">
+        <span class="pulse-dot"></span>
+        <span id="uplink-text">UPLINK ACTIVE</span>
+      </div>
+      <div class="clock">
+        <div>LOCAL TIME</div>
+        <span id="clock-time" class="mono">--:--:--</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-main">
+      <div class="hero-bg-ring"></div>
+      <div class="hero-eyebrow">Global climate operations</div>
+      <h2>Monitoring polar ecosystems across the Arctic and Antarctic in real time.</h2>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num cyan" id="stat-sensors">—</div>
+          <div class="hero-stat-label">Active sensors</div>
+        </div>
+        <div>
+          <div class="hero-stat-num" id="stat-buoys">—</div>
+          <div class="hero-stat-label">Buoys online</div>
+        </div>
+        <div>
+          <div class="hero-stat-num" id="stat-stations">—</div>
+          <div class="hero-stat-label">Weather stations</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-side">
+      <div class="hero-side-top">
+        <div>
+          <div class="api-status-label">Research API</div>
+          <div class="api-status-value">
+            <span class="status-led" id="api-led"></span>
+            <span id="api-status-text">checking…</span>
+          </div>
+        </div>
+        <span class="endpoint-pill">:8000</span>
+      </div>
+      <div>
+        <div class="api-status-label" style="margin-top: 18px;">Last sync</div>
+        <div class="mono" style="font-size: 13px; color: var(--frost-dim);" id="last-sync">—</div>
+      </div>
+      <div class="hero-side-footer">3 replicas · HPA 3–20 · rolling update</div>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <div class="section-label">Connected services</div>
+  <div class="service-grid">
+
+    <a class="service-card" href="http://localhost:3000" target="_blank" rel="noopener">
+      <div class="service-card-top">
+        <div class="service-icon">GF</div>
+      </div>
+      <div class="service-name">Grafana</div>
+      <div class="service-desc">Dashboards for platform metrics and sensor visualisations.</div>
+      <div class="service-foot">
+        <span class="service-status"><span class="status-led up"></span>Online</span>
+        <span class="service-port">:3000</span>
+      </div>
+    </a>
+
+    <a class="service-card" href="http://localhost:9090" target="_blank" rel="noopener">
+      <div class="service-card-top">
+        <div class="service-icon">PM</div>
+      </div>
+      <div class="service-name">Prometheus</div>
+      <div class="service-desc">Metrics collection scraped every 15 seconds from all pods.</div>
+      <div class="service-foot">
+        <span class="service-status"><span class="status-led up"></span>Online</span>
+        <span class="service-port">:9090</span>
+      </div>
+    </a>
+
+    <a class="service-card" href="http://localhost:5601" target="_blank" rel="noopener">
+      <div class="service-card-top">
+        <div class="service-icon">KB</div>
+      </div>
+      <div class="service-name">Kibana</div>
+      <div class="service-desc">Centralised log search across the research namespace.</div>
+      <div class="service-foot">
+        <span class="service-status"><span class="status-led up"></span>Online</span>
+        <span class="service-port">:5601</span>
+      </div>
+    </a>
+
+    <a class="service-card" href="http://localhost:8200/ui" target="_blank" rel="noopener">
+      <div class="service-card-top">
+        <div class="service-icon">VT</div>
+      </div>
+      <div class="service-name">Vault</div>
+      <div class="service-desc">Secrets engine securing database and satellite credentials.</div>
+      <div class="service-foot">
+        <span class="service-status"><span class="status-led up"></span>Online</span>
+        <span class="service-port">:8200</span>
+      </div>
+    </a>
+
+    <a class="service-card" href="http://localhost:8080" target="_blank" rel="noopener">
+      <div class="service-card-top">
+        <div class="service-icon">JK</div>
+      </div>
+      <div class="service-name">Jenkins</div>
+      <div class="service-desc">CI/CD pipeline — build, scan, deploy, smoke test.</div>
+      <div class="service-foot">
+        <span class="service-status"><span class="status-led up"></span>Online</span>
+        <span class="service-port">:8080</span>
+      </div>
+    </a>
+
+    <a class="service-card" href="/sensors" target="_blank" rel="noopener">
+      <div class="service-card-top">
+        <div class="service-icon">API</div>
+      </div>
+      <div class="service-name">Research API</div>
+      <div class="service-desc">Live sensor feed from buoys and weather stations.</div>
+      <div class="service-foot">
+        <span class="service-status" id="api-card-status"><span class="status-led" id="api-card-led"></span>Checking</span>
+        <span class="service-port">:8000</span>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- TELEMETRY STRIP -->
+  <div class="section-label">Live sensor telemetry</div>
+  <div class="telemetry-strip">
+    <div id="telemetry-content" class="telemetry-row">
+      <div class="telemetry-item">
+        <div class="telemetry-value" id="t-sensors">—</div>
+        <div class="telemetry-label">Active sensors</div>
+      </div>
+      <div class="telemetry-item">
+        <div class="telemetry-value muted" id="t-buoys">—</div>
+        <div class="telemetry-label">Buoys online</div>
+      </div>
+      <div class="telemetry-item">
+        <div class="telemetry-value muted" id="t-stations">—</div>
+        <div class="telemetry-label">Weather stations</div>
+      </div>
+      <div class="telemetry-item">
+        <div class="telemetry-value muted" id="t-sync">—</div>
+        <div class="telemetry-label">Last sensor sync</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER ROW -->
+  <div class="footer-row">
+    <div class="log-panel">
+      <div class="panel-title">Disaster recovery — last drill</div>
+      <div class="log-line"><span class="log-time">T+00s</span><span>3/3 pods running, deployment stable</span></div>
+      <div class="log-line"><span class="log-time">T+01s</span><span>Simulated failure — all pods terminated</span></div>
+      <div class="log-line"><span class="log-time">T+33s</span><span class="log-ok">Self-healing complete — 3/3 pods restored</span></div>
+      <div class="log-line"><span class="log-time">T+34s</span><span>Rollout status: deployment "arcticnet-api" successfully rolled out</span></div>
+    </div>
+
+    <div class="creds-panel">
+      <div class="panel-title">Vault secrets</div>
+      <div class="creds-row"><span class="creds-key">arcticnet/database</span><span class="creds-val">●●●●●●●●</span></div>
+      <div class="creds-row"><span class="creds-key">arcticnet/satellite</span><span class="creds-val">●●●●●●●●</span></div>
+      <div class="creds-row"><span class="creds-key">arcticnet/api</span><span class="creds-val">●●●●●●●●</span></div>
+    </div>
+  </div>
+
+<script>
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock-time').textContent = now.toLocaleTimeString();
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  async function fetchSensors() {
+    try {
+      const res = await fetch('/sensors');
+      if (!res.ok) throw new Error('bad response');
+      const data = await res.json();
+
+      document.getElementById('stat-sensors').textContent = data.active_sensors;
+      document.getElementById('stat-buoys').textContent = data.buoys_online;
+      document.getElementById('stat-stations').textContent = data.weather_stations;
+
+      document.getElementById('t-sensors').textContent = data.active_sensors;
+      document.getElementById('t-buoys').textContent = data.buoys_online;
+      document.getElementById('t-stations').textContent = data.weather_stations;
+
+      const syncTime = data.last_sync ? data.last_sync.split('.')[0].split(' ')[1] : '—';
+      document.getElementById('t-sync').textContent = syncTime;
+      document.getElementById('last-sync').textContent = data.last_sync || '—';
+
+      setApiStatus(true);
+    } catch (err) {
+      setApiStatus(false);
+    }
+  }
+
+  function setApiStatus(isUp) {
+    const led = document.getElementById('api-led');
+    const text = document.getElementById('api-status-text');
+    const cardLed = document.getElementById('api-card-led');
+    const cardStatus = document.getElementById('api-card-status');
+
+    if (isUp) {
+      led.className = 'status-led up';
+      text.textContent = 'Operational';
+      cardLed.className = 'status-led up';
+      cardStatus.innerHTML = '<span class="status-led up" id="api-card-led"></span>Online';
+    } else {
+      led.className = 'status-led down';
+      text.textContent = 'Unreachable';
+      cardLed.className = 'status-led down';
+      cardStatus.innerHTML = '<span class="status-led down" id="api-card-led"></span>Offline';
+
+      document.getElementById('stat-sensors').textContent = '—';
+      document.getElementById('stat-buoys').textContent = '—';
+      document.getElementById('stat-stations').textContent = '—';
+    }
+  }
+
+  fetchSensors();
+  setInterval(fetchSensors, 5000);
+</script>
+
+</body>
+</html>

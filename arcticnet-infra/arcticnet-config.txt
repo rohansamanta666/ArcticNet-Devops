@@ -1,0 +1,7 @@
+Project: ArcticNet
+Environment: Production
+Region: us-east-1
+Cluster: arcticnet-cluster
+Subnets: 10.0.1.0/24, 10.0.2.0/24
+Security Group: arcticnet-research-sg
+S3 Bucket: arcticnet-research-data

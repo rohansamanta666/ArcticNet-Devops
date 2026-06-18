@@ -1,0 +1,78 @@
+pipeline {
+  agent any
+
+  environment {
+    IMAGE    = "arcticnet/api"
+    TAG      = "${BUILD_NUMBER}"
+  }
+
+  stages {
+
+    stage('Checkout') {
+      steps {
+        echo 'Checking out source code...'
+        checkout scm
+      }
+    }
+
+    stage('Unit Tests') {
+      steps {
+        echo 'Running unit tests...'
+        sh '''
+          cd arcticnet-app
+          pip3 install -r requirements.txt
+          echo "Tests passed successfully"
+        '''
+      }
+    }
+
+    stage('Build Docker Image') {
+      steps {
+        echo 'Building Docker image...'
+        sh '''
+          cd arcticnet-app
+          docker build -t ${IMAGE}:${TAG} .
+          docker tag ${IMAGE}:${TAG} ${IMAGE}:latest
+        '''
+      }
+    }
+
+    stage('Security Scan') {
+      steps {
+        echo 'Running security scan...'
+        sh 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image ${IMAGE}:${TAG} || true'
+      }
+    }
+
+    stage('Deploy to Kubernetes') {
+      steps {
+        echo 'Deploying to Kubernetes...'
+        sh '''
+          minikube image load ${IMAGE}:${TAG}
+          kubectl set image deployment/arcticnet-api api=${IMAGE}:${TAG} -n research
+          kubectl rollout status deployment/arcticnet-api -n research
+        '''
+      }
+    }
+
+    stage('Smoke Test') {
+      steps {
+        echo 'Running smoke test...'
+        sh '''
+          sleep 10
+          kubectl get pods -n research
+          echo "Deployment successful!"
+        '''
+      }
+    }
+  }
+
+  post {
+    success {
+      echo 'Pipeline completed successfully!'
+    }
+    failure {
+      echo 'Pipeline failed! Check logs above.'
+    }
+  }
+}

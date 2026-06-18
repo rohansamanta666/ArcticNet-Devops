@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: arcticnet-config
+  namespace: research
+data:
+  APP_ENV: "production"
+  PROJECT: "ArcticNet"
+  LOG_LEVEL: "INFO"
+  SENSOR_SYNC_INTERVAL: "60"
